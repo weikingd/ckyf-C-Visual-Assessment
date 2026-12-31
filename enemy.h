@@ -1,0 +1,68 @@
+#ifndef ENEMY_H_
+#define ENEMY_H_
+
+#include "unit.h"
+
+namespace abyss {
+
+class goblin:public Unit
+{
+    public:
+    goblin(std::string id, std::string name, int hp=55, int atk=16):Unit(std::move(id),std::move(name),hp,atk)
+    {}
+    bool IsHero() const override;
+    int Power() const override;
+    void OnTurn(BattleContext& ctx) override;
+};
+class SkeletonArcher:public Unit
+{   
+    public:
+    SkeletonArcher(std::string id, std::string name, int hp=40, int atk=12):Unit(std::move(id),std::move(name),hp,atk)
+    {}
+    bool IsHero() const override;
+    int Power() const override;
+    void OnTurn(BattleContext& ctx) override;
+};
+class AbyssMage:public Unit
+{   
+    public:
+    AbyssMage(std::string id, std::string name, int hp=130, int atk=15):Unit(std::move(id),std::move(name),hp,atk)
+    {}
+    bool IsHero() const override;
+    int Power() const override;
+    void OnTurn(BattleContext& ctx) override;
+};
+class BoneGuard:public Unit
+{   
+    private:
+    double physical_resistance;
+    public:
+    BoneGuard(std::string id, std::string name, int hp=75, int atk=18,double physical_resistance=0.30):Unit(std::move(id),std::move(name),hp,atk),physical_resistance(physical_resistance)
+    {}
+    bool IsHero() const override;
+    int Power() const override;
+    void OnTurn(BattleContext& ctx) override;
+    int TakeDamage(int damage) override;
+};
+class SummonedSkeleton:public Unit
+{   
+    public:
+    SummonedSkeleton(std::string id, std::string name, int hp=35, int atk=11):Unit(std::move(id),std::move(name),hp,atk)
+    {}
+    bool IsHero() const override;
+    int Power() const override;
+    void OnTurn(BattleContext& ctx) override;
+};
+class dragon:public Unit
+{   
+    public:
+    dragon(std::string id, std::string name, int hp=360, int atk=32):Unit(std::move(id),std::move(name),hp,atk)
+    {}
+    bool IsHero() const override;
+    int Power() const override;
+    void OnTurn(BattleContext& ctx) override;
+    int TakeDamage(int damage) override;
+};
+}  // namespace abyss
+
+#endif  // ENEMY_H_
