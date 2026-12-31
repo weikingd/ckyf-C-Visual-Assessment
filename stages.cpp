@@ -15,4 +15,13 @@ void stage1(army_manager& army)
     army.put_in(std::make_shared<SkeletonArcher>("a2"));
     army.put_in(std::make_shared<SkeletonArcher>("a3"));
 }
+void stage2(army_manager& army)
+{
+    army.put_in(std::make_shared<AbyssMage>("mage"));
+    army.put_in(std::make_shared<BoneGuard>("sg1"));
+    army.put_in(std::make_shared<BoneGuard>("sg2"));
+    army.put_in(std::make_shared<warrior>("warrior","卡尔文"));
+    army.put_in(std::make_shared<shield>("shield","布莱恩"));
+    army.put_in(std::make_shared<cleric>("cleric","艾琳"));
+}
 }  // namespace abyss

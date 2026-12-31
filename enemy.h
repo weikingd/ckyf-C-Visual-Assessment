@@ -12,6 +12,7 @@ class enemy:public Unit
     bool IsHero() const override;
     int Power() const override;
     void OnTurn(BattleContext& ctx) override;
+   
 };
 class goblin:public Unit
 {
@@ -33,12 +34,16 @@ class SkeletonArcher:public Unit
 };
 class AbyssMage:public Unit
 {   
+    private:
+    int second=0;
+    std::vector<std::shared_ptr<Unit>> summ;
     public:
     AbyssMage(std::string id, std::string name="深渊法师", int hp=130, int atk=15):Unit(std::move(id),std::move(name),hp,atk)
     {}
     bool IsHero() const override;
     int Power() const override;
     void OnTurn(BattleContext& ctx) override;
+    void Healteammates(BattleContext& ctx);
 };
 class BoneGuard:public Unit
 {   

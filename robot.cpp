@@ -23,16 +23,17 @@ namespace abyss
     void  warrior::OnTurn(BattleContext& ctx) 
     { 
         std::vector<Unit*> enemy=ctx.AliveOf(false);
-        auto it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
+        auto it=std::find_if(enemy.begin(),enemy.end(),[](auto a){return a->Name()=="深渊法师";});
         if(it==enemy.end())
         {
-            return;
+            it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
+            if(it==enemy.end())
+            {
+                return;
+            }
         }
-        else
-        {
-            Unit* target=*it;
-            strike(target,Power(),this->Id(),target->Id());
-        }
+        Unit* target=*it;
+        strike(target,Power(),this->Id(),target->Id());
     }
     int  warrior::TakeDamage(int damage)  
     {
@@ -50,16 +51,17 @@ namespace abyss
     void shield::OnTurn(BattleContext& ctx) 
     { 
         std::vector<Unit*> enemy=ctx.AliveOf(false);
-        auto it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
+        auto it=std::find_if(enemy.begin(),enemy.end(),[](auto a){return a->Name()=="深渊法师";});
         if(it==enemy.end())
         {
-            return;
+            it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
+            if(it==enemy.end())
+            {
+                return;
+            }
         }
-        else
-        {
-            Unit* target=*it;
-            strike(target,Power(),this->Id(),target->Id());
-        }
+        Unit* target=*it;
+        strike(target,Power(),this->Id(),target->Id());
     }
     int shield::TakeDamage(int damage)  
     {
@@ -94,16 +96,17 @@ namespace abyss
             }
         }
         std::vector<Unit*> enemy=ctx.AliveOf(false);
-        auto it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
+        auto it=std::find_if(enemy.begin(),enemy.end(),[](auto a){return a->Name()=="深渊法师";});
         if(it==enemy.end())
         {
-            return;
+            it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
+            if(it==enemy.end())
+            {
+                return;
+            }
         }
-        else
-        {
-            Unit* target=*it;
-            strike(target,Power(),this->Id(),target->Id());
-        }
+        Unit* target=*it;
+        strike(target,Power(),this->Id(),target->Id());
     }
     int cleric::TakeDamage(int damage)  
     {

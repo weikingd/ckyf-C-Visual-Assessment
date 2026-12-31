@@ -42,16 +42,23 @@ class battle:public BattleContext
     void RunRound()
     {
         std::vector<Unit*> heroesalive=AliveOf(true);
-        for(auto it=heroesalive.begin();it!=heroesalive.end();it++)
+        auto it=heroesalive.begin();
+        for(;it!=heroesalive.end();it++)
         {
             (*it)->OnTurn(*this);
         }
         std::vector<Unit*> enemiesalive=AliveOf(false);
-        for(auto it=enemiesalive.begin();it!=enemiesalive.end();it++)
+        it=enemiesalive.begin();
+        for(;it!=enemiesalive.end();it++)
         {
             (*it)->OnTurn(*this);
         }
         army.clear_dead();
+        auto p=std::dynamic_pointer_cast<AbyssMage>(army.query("mage"));
+        if(p)
+        {
+            p->Healteammates(*this);
+        }
     }
     bool Runbattle()
     {
@@ -69,6 +76,15 @@ void RunAllStages()
     stage1(army1);
     battle b1(army1);
     if(!b1.Runbattle())
+    {
+        std::cout<<"LOSE "<<std::endl;
+        return;
+    }
+    StageMark(2,"深渊召唤");
+    army_manager army2;
+    stage2(army2);
+    battle b2(army2);
+    if(!b2.Runbattle())
     {
         std::cout<<"LOSE "<<std::endl;
         return;

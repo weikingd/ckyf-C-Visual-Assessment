@@ -114,25 +114,34 @@ void AbyssMage::OnTurn(BattleContext& ctx)
         Unit* target=*it;
         strike(target,Power(),this->Id(),target->Id());
     }
+    if(second%3==0&&ctx.AliveOf(false).size()<5)
+    {
+        std::string id="summ"+std::to_string(second);
+        ctx.SpawnEnemy(id,"召唤骷髅",35,11);
+    }
+    second++;
+}
+void AbyssMage::Healteammates(BattleContext& ctx)
+{
     std::vector<Unit*> teammates=ctx.AliveOf(false);
-        teammates.erase(std::find(teammates.begin(),teammates.end(),this));
-        if(teammates.empty())
+    teammates.erase(std::find(teammates.begin(),teammates.end(),this));
+    if(teammates.empty())
+    {
+        return;
+    }
+    else
+    {
+        auto it=std::max_element(teammates.begin(),teammates.end(),[](auto a,auto b){return (a->MaxHp()-a->Hp())<(b->MaxHp()-b->Hp());});
+        if(it==teammates.end())
         {
             return;
         }
         else
         {
-            auto it=std::max_element(teammates.begin(),teammates.end(),[](auto a,auto b){return (a->MaxHp()-a->Hp())<(b->MaxHp()-b->Hp());});
-            if(it==teammates.end())
-            {
-                return;
-            }
-            else
-            {
-                (*it)->Heal(14);
-            }
+            (*it)->Heal(14);
         }
-}
+    }
+}        
 bool BoneGuard::IsHero() const
 {
     return false;
@@ -221,5 +230,9 @@ void dragon::OnTurn(BattleContext& ctx)
         Unit* target=*it;
         strike(target,Power(),this->Id(),target->Id());
     }
+}
+int dragon::TakeDamage(int damage)
+{
+    return Unit::TakeDamage(damage);
 }
 }  // namespace abyss
