@@ -1,6 +1,36 @@
 #include "enemy.h"
-
+#include "robot.h"
+#include <algorithm>
 namespace abyss {
+void strike(Unit* target,int damage,const std::string& attacker_id,const std::string& target_id);
+bool enemy::IsHero() const
+{
+    return false;
+}
+int enemy::Power() const 
+{
+    return atk_;
+}
+void enemy::OnTurn(BattleContext& ctx) 
+{
+    std::vector<Unit*> enemy=ctx.AliveOf(true);
+    auto it=std::find_if(enemy.begin(),enemy.end(),[](auto p){return p->Id()=="shield";});
+    if(it!=enemy.end())
+    {
+        Unit* target=*it;
+        strike(target,Power(),this->Id(),target->Id());
+    }
+    else
+    {
+        it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
+        if(it==enemy.end())
+        {
+            return;
+        }
+        Unit* target=*it;
+        strike(target,Power(),this->Id(),target->Id());
+    }
+}
 bool goblin::IsHero() const
 {
     return false;
@@ -11,7 +41,23 @@ int goblin::Power() const
 }
 void goblin::OnTurn(BattleContext& ctx)
 {
-     (void)ctx;
+    std::vector<Unit*> enemy=ctx.AliveOf(true);
+    auto it=std::find_if(enemy.begin(),enemy.end(),[](auto p){return p->Id()=="shield";});
+    if(it!=enemy.end())
+    {
+        Unit* target=*it;
+        strike(target,Power(),this->Id(),target->Id());
+    }
+    else
+    {
+        it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
+        if(it==enemy.end())
+        {
+            return;
+        }
+        Unit* target=*it;
+        strike(target,Power(),this->Id(),target->Id());
+    }
 }
 bool SkeletonArcher::IsHero() const
 {
@@ -23,7 +69,23 @@ int SkeletonArcher::Power() const
 }
 void SkeletonArcher::OnTurn(BattleContext& ctx)
 {
-     (void)ctx;
+    std::vector<Unit*> enemy=ctx.AliveOf(true);
+    auto it=std::find_if(enemy.begin(),enemy.end(),[](auto p){return p->Id()=="shield";});
+    if(it!=enemy.end())
+    {
+        Unit* target=*it;
+        strike(target,Power(),this->Id(),target->Id());
+    }
+    else
+    {
+        it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
+        if(it==enemy.end())
+        {
+            return;
+        }
+        Unit* target=*it;
+        strike(target,Power(),this->Id(),target->Id());
+    }
 }
 bool AbyssMage::IsHero() const
 {
@@ -35,7 +97,41 @@ int AbyssMage::Power() const
 }
 void AbyssMage::OnTurn(BattleContext& ctx)
 {
-     (void)ctx;
+    std::vector<Unit*> enemy=ctx.AliveOf(true);
+    auto it=std::find_if(enemy.begin(),enemy.end(),[](auto p){return p->Id()=="shield";});
+    if(it!=enemy.end())
+    {
+        Unit* target=*it;
+        strike(target,Power(),this->Id(),target->Id());
+    }
+    else
+    {
+        it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
+        if(it==enemy.end())
+        {
+            return;
+        }
+        Unit* target=*it;
+        strike(target,Power(),this->Id(),target->Id());
+    }
+    std::vector<Unit*> teammates=ctx.AliveOf(false);
+        teammates.erase(std::find(teammates.begin(),teammates.end(),this));
+        if(teammates.empty())
+        {
+            return;
+        }
+        else
+        {
+            auto it=std::max_element(teammates.begin(),teammates.end(),[](auto a,auto b){return (a->MaxHp()-a->Hp())<(b->MaxHp()-b->Hp());});
+            if(it==teammates.end())
+            {
+                return;
+            }
+            else
+            {
+                (*it)->Heal(14);
+            }
+        }
 }
 bool BoneGuard::IsHero() const
 {
@@ -47,7 +143,23 @@ int BoneGuard::Power() const
 }
 void BoneGuard::OnTurn(BattleContext& ctx)
 {
-     (void)ctx;
+    std::vector<Unit*> enemy=ctx.AliveOf(true);
+    auto it=std::find_if(enemy.begin(),enemy.end(),[](auto p){return p->Id()=="shield";});
+    if(it!=enemy.end())
+    {
+        Unit* target=*it;
+        strike(target,Power(),this->Id(),target->Id());
+    }
+    else
+    {
+        it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
+        if(it==enemy.end())
+        {
+            return;
+        }
+        Unit* target=*it;
+        strike(target,Power(),this->Id(),target->Id());
+    }
 }
 int BoneGuard::TakeDamage(int damage)
 {
@@ -64,7 +176,23 @@ int SummonedSkeleton::Power() const
 }
 void SummonedSkeleton::OnTurn(BattleContext& ctx)
 {
-     (void)ctx;
+    std::vector<Unit*> enemy=ctx.AliveOf(true);
+    auto it=std::find_if(enemy.begin(),enemy.end(),[](auto p){return p->Id()=="shield";});
+    if(it!=enemy.end())
+    {
+        Unit* target=*it;
+        strike(target,Power(),this->Id(),target->Id());
+    }
+    else
+    {
+        it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
+        if(it==enemy.end())
+        {
+            return;
+        }
+        Unit* target=*it;
+        strike(target,Power(),this->Id(),target->Id());
+    }
 }
 bool dragon::IsHero() const
 {
@@ -76,6 +204,22 @@ int dragon::Power() const
 }
 void dragon::OnTurn(BattleContext& ctx)
 {
-     (void)ctx;
+    std::vector<Unit*> enemy=ctx.AliveOf(true);
+    auto it=std::find_if(enemy.begin(),enemy.end(),[](auto p){return p->Id()=="shield";});
+    if(it!=enemy.end())
+    {
+        Unit* target=*it;
+        strike(target,Power(),this->Id(),target->Id());
+    }
+    else
+    {
+        it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
+        if(it==enemy.end())
+        {
+            return;
+        }
+        Unit* target=*it;
+        strike(target,Power(),this->Id(),target->Id());
+    }
 }
 }  // namespace abyss

@@ -12,14 +12,14 @@ namespace abyss
 {
     class army_manager
     {
-        private:
+        public:
         std::vector<std::shared_ptr<Unit>> heroes;
         std::vector<std::shared_ptr<Unit>> enemies;
-        public:
         void put_in(std::shared_ptr<Unit> p);
         void throw_out(const std::string& id);
         void throw_out(std::shared_ptr<Unit> p);
         const std::shared_ptr<Unit> query(const std::string& id) const;
+        void clear_dead();
     };
 }  // namespace abyss
 

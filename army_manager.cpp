@@ -4,6 +4,7 @@ namespace abyss {
 
 void army_manager::put_in(std::shared_ptr<Unit> p)
 {
+    p->Announce();
     if(p->IsHero())
     {
         heroes.push_back(p);
@@ -53,5 +54,27 @@ void army_manager::put_in(std::shared_ptr<Unit> p)
     void army_manager::throw_out(const std::string& id)
     {
         throw_out(query(id));
+    }
+    void army_manager::clear_dead()
+    {
+        std::vector<std::shared_ptr<Unit>> dead;
+        for(const auto& it:heroes)
+        {
+            if(!it->Alive())
+            {
+                dead.push_back(it);
+            }
+        }
+        for(const auto& it:enemies)
+        {
+            if(!it->Alive())
+            {
+                dead.push_back(it);
+            }
+        }
+        for(const auto& it:dead)
+        {
+            throw_out(it);
+        }
     }
 }// namespace abyss
