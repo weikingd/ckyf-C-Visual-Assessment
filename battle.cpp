@@ -11,7 +11,6 @@ namespace abyss
     {
     private:
         army_manager army;
-
     public:
         std::unordered_map<std::string, int> petrified;
         battle(army_manager &army, std::unordered_map<std::string, int> petrified) : army(army), petrified(petrified)
@@ -45,6 +44,17 @@ namespace abyss
         }
         void RunRound()
         {
+            for(auto& p:army.enemies)
+            {
+                auto d=std::dynamic_pointer_cast<dragon>(p);
+                if(d&&d->getChance()==1)
+                {
+                    for(auto& q:army.heroes)
+                    {
+                        q->Heal(12);
+                    }
+                }
+            }
             bool pendingHeal = false;
             std::vector<Unit *> heroesalive = AliveOf(true);
             auto it = heroesalive.begin();
@@ -137,5 +147,16 @@ namespace abyss
             std::cout << "LOSE " << std::endl;
             return;
         }
+        StageMark(3, "深渊巨龙");
+        army_manager army3;
+        std::unordered_map<std::string, int> petrified3;
+        stage3(army3);
+        battle b3(army3, petrified3);
+        if (!b3.Runbattle())
+        {
+            std::cout << "LOSE " << std::endl;
+            return;
+        }
+        std::cout << "WIN " << std::endl;
     }
 } // namespace abyss

@@ -15,10 +15,14 @@ namespace abyss
     void heroattakinglogic(BattleContext& ctx,Unit* attacker)
     {
         std::vector<Unit*> enemy=ctx.AliveOf(false);
-        auto it=enemy.begin();
+        auto it=std::find_if(enemy.begin(),enemy.end(),[](auto a){return a->Name()=="龙灵";});
         if(it==enemy.end())
         {
-            return;
+            it=enemy.begin();
+            if(it==enemy.end())
+            {
+                return;
+            }
         }
         Unit* target=*it;
         strike(target,attacker->Power(),attacker->Id(),target->Id());

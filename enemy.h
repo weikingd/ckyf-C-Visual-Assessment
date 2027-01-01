@@ -70,11 +70,12 @@ class SummonedSkeleton:public Unit
 class dragon:public Unit
 {   
     private:
-    double physical_resistance=0.5;
-    int atk_=22;
+    double physical_resistance;
+    int formatk=22;
     int second=0;
+    int chance=0;
     public:
-    dragon(std::string id, std::string name="深渊巨龙", int hp=360, int atk=22,double physical_resistance=0.5):Unit(std::move(id),std::move(name),hp,atk_),physical_resistance(physical_resistance)
+    dragon(std::string id, std::string name="深渊巨龙", int hp=360, int atk=32,double physical_resistance=0.5,int chance=0):Unit(std::move(id),std::move(name),hp,atk),physical_resistance(physical_resistance),chance(chance)
     {}
     bool IsHero() const override;
     int Power() const override;
@@ -82,19 +83,25 @@ class dragon:public Unit
     int TakeDamage(int damage) override;
     void typechange(BattleContext& ctx);
     void lockon(BattleContext& ctx);
+    void Heal_and_summon(BattleContext& ctx);
+    int getChance()
+    {
+        return chance;
+    }
 };
 class soul:public Unit
 {
     private:
     double physical_resistance=0.3;
+    bool blessed;
     public:
-    soul(std::string id, std::string name="龙灵", int hp=90, int atk=28):Unit(std::move(id),std::move(name),hp,atk)
+    soul(std::string id, std::string name,bool blessed,int hp=90,int atk=28):Unit(std::move(id),std::move(name),hp,atk),blessed(blessed)
     {}
     bool IsHero() const override;
     int Power() const override;
     void OnTurn(BattleContext& ctx) override;
     int TakeDamage(int damage) override;
-    void erosion(BattleContext& ctx);
+    void erosion(BattleContext& ctx,bool blessed);
 };
 }  // namespace abyss
 

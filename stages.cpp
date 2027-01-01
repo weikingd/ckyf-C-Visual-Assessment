@@ -24,4 +24,11 @@ void stage2(army_manager& army)
     army.put_in(std::make_shared<shield>("shield","布莱恩"));
     army.put_in(std::make_shared<cleric>("cleric","艾琳"));
 }
-}  // namespace abyss
+void stage3(army_manager& army)
+{
+    army.put_in(std::make_shared<dragon>("dragon"));
+    army.put_in(std::make_shared<warrior>("warrior","卡尔文"));
+    army.put_in(std::make_shared<shield>("shield","布莱恩"));
+    army.put_in(std::make_shared<cleric>("cleric","艾琳"));
+} 
+} // namespace abyss

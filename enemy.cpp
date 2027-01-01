@@ -130,13 +130,17 @@ bool dragon::IsHero() const
 }
 int dragon::Power() const
 {
-    return atk_;
+    return formatk;
 }
 void dragon::OnTurn(BattleContext& ctx)
 {
-    enemyattackinglogic(ctx,this);
+    Heal_and_summon(ctx);
+    if(chance==0)
+    {
+        enemyattackinglogic(ctx,this);
+    }
     second++;
-    typechange(ctx);
+    typechange(ctx); 
 }
 int dragon::TakeDamage(int damage)
 {
@@ -161,19 +165,19 @@ void dragon::typechange(BattleContext& ctx)
     {
         lockon(ctx);
         physical_resistance=0.5;
-        atk_=22;
+        formatk=22;
     }
     if(second==4)
     {
         lockon(ctx);
         physical_resistance=0;
-        atk_=48;
+        formatk=48;
     }
     if(second==8)
     {
         lockon(ctx);
         physical_resistance=0.1;
-        atk_=32;
+        formatk=32;
     }
 }
 bool soul::IsHero() const
@@ -189,17 +193,29 @@ int soul::TakeDamage(int damage)
     damage=(int)(damage*(1-physical_resistance));
     return Unit::TakeDamage(damage);
 }
-void soul::erosion(BattleContext& ctx)
+void soul::erosion(BattleContext& ctx,bool blessed)
 {
-    std::vector<Unit*> heroes=ctx.AliveOf(true);
-    for(const auto& p:heroes)
+    if(!blessed)
     {
+        std::vector<Unit*> heroes=ctx.AliveOf(true);
+        for(const auto& p:heroes)
+        {
         strike(p,20,this->Id(),p->Id());
+        }
     }
 }
 void soul::OnTurn(BattleContext& ctx)
 {
     enemyattackinglogic(ctx,this);
+    erosion(ctx,blessed);
 }
+void dragon::Heal_and_summon(BattleContext& ctx)
+{
+    if(this->Hp()<=this->MaxHp()/4&&this->chance<1)
+    {
+        ctx.SpawnEnemyUnit(std::make_shared<soul>("soul","龙灵",true,90,28));
+        this->chance++;
+        this->Heal(10086);
+    }
 }
-  // namespace abyss
+}  // namespace abyss
