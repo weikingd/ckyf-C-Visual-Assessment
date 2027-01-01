@@ -39,6 +39,7 @@ class cleric:public Unit
     int Power() const override;
     void OnTurn(BattleContext& ctx) override;
     int TakeDamage(int damage) override;
+    void HealTeammates(BattleContext& ctx);
 };
 }  // namespace abyss
 

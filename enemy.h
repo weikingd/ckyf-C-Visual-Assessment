@@ -35,7 +35,8 @@ class SkeletonArcher:public Unit
 class AbyssMage:public Unit
 {   
     private:
-    int second=0;
+    int second=1;
+    int i=1;
     std::vector<std::shared_ptr<Unit>> summ;
     public:
     AbyssMage(std::string id, std::string name="深渊法师", int hp=130, int atk=15):Unit(std::move(id),std::move(name),hp,atk)
@@ -68,13 +69,32 @@ class SummonedSkeleton:public Unit
 };
 class dragon:public Unit
 {   
+    private:
+    double physical_resistance=0.5;
+    int atk_=22;
+    int second=0;
     public:
-    dragon(std::string id, std::string name="深渊巨龙", int hp=360, int atk=32):Unit(std::move(id),std::move(name),hp,atk)
+    dragon(std::string id, std::string name="深渊巨龙", int hp=360, int atk=22,double physical_resistance=0.5):Unit(std::move(id),std::move(name),hp,atk_),physical_resistance(physical_resistance)
     {}
     bool IsHero() const override;
     int Power() const override;
     void OnTurn(BattleContext& ctx) override;
     int TakeDamage(int damage) override;
+    void typechange(BattleContext& ctx);
+    void lockon(BattleContext& ctx);
+};
+class soul:public Unit
+{
+    private:
+    double physical_resistance=0.3;
+    public:
+    soul(std::string id, std::string name="龙灵", int hp=90, int atk=28):Unit(std::move(id),std::move(name),hp,atk)
+    {}
+    bool IsHero() const override;
+    int Power() const override;
+    void OnTurn(BattleContext& ctx) override;
+    int TakeDamage(int damage) override;
+    void erosion(BattleContext& ctx);
 };
 }  // namespace abyss
 

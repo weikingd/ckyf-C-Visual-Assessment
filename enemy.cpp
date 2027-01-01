@@ -3,6 +3,21 @@
 #include <algorithm>
 namespace abyss {
 void strike(Unit* target,int damage,const std::string& attacker_id,const std::string& target_id);
+void enemyattackinglogic(BattleContext& ctx,Unit* attacker)
+    {
+        std::vector<Unit*> enemy=ctx.AliveOf(true);
+        auto it=std::find_if(enemy.begin(),enemy.end(),[](auto a){return a->Name()=="布莱恩";});
+        if(it==enemy.end())
+        {
+            it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
+            if(it==enemy.end())
+            {
+                return;
+            }
+        }
+        Unit* target=*it;
+        strike(target,attacker->Power(),attacker->Id(),target->Id());
+    }
 bool enemy::IsHero() const
 {
     return false;
@@ -13,23 +28,7 @@ int enemy::Power() const
 }
 void enemy::OnTurn(BattleContext& ctx) 
 {
-    std::vector<Unit*> enemy=ctx.AliveOf(true);
-    auto it=std::find_if(enemy.begin(),enemy.end(),[](auto p){return p->Id()=="shield";});
-    if(it!=enemy.end())
-    {
-        Unit* target=*it;
-        strike(target,Power(),this->Id(),target->Id());
-    }
-    else
-    {
-        it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
-        if(it==enemy.end())
-        {
-            return;
-        }
-        Unit* target=*it;
-        strike(target,Power(),this->Id(),target->Id());
-    }
+    enemyattackinglogic(ctx,this);
 }
 bool goblin::IsHero() const
 {
@@ -41,23 +40,7 @@ int goblin::Power() const
 }
 void goblin::OnTurn(BattleContext& ctx)
 {
-    std::vector<Unit*> enemy=ctx.AliveOf(true);
-    auto it=std::find_if(enemy.begin(),enemy.end(),[](auto p){return p->Id()=="shield";});
-    if(it!=enemy.end())
-    {
-        Unit* target=*it;
-        strike(target,Power(),this->Id(),target->Id());
-    }
-    else
-    {
-        it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
-        if(it==enemy.end())
-        {
-            return;
-        }
-        Unit* target=*it;
-        strike(target,Power(),this->Id(),target->Id());
-    }
+    enemyattackinglogic(ctx,this);
 }
 bool SkeletonArcher::IsHero() const
 {
@@ -69,23 +52,7 @@ int SkeletonArcher::Power() const
 }
 void SkeletonArcher::OnTurn(BattleContext& ctx)
 {
-    std::vector<Unit*> enemy=ctx.AliveOf(true);
-    auto it=std::find_if(enemy.begin(),enemy.end(),[](auto p){return p->Id()=="shield";});
-    if(it!=enemy.end())
-    {
-        Unit* target=*it;
-        strike(target,Power(),this->Id(),target->Id());
-    }
-    else
-    {
-        it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
-        if(it==enemy.end())
-        {
-            return;
-        }
-        Unit* target=*it;
-        strike(target,Power(),this->Id(),target->Id());
-    }
+    enemyattackinglogic(ctx,this);
 }
 bool AbyssMage::IsHero() const
 {
@@ -97,26 +64,11 @@ int AbyssMage::Power() const
 }
 void AbyssMage::OnTurn(BattleContext& ctx)
 {
-    std::vector<Unit*> enemy=ctx.AliveOf(true);
-    auto it=std::find_if(enemy.begin(),enemy.end(),[](auto p){return p->Id()=="shield";});
-    if(it!=enemy.end())
-    {
-        Unit* target=*it;
-        strike(target,Power(),this->Id(),target->Id());
-    }
-    else
-    {
-        it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
-        if(it==enemy.end())
-        {
-            return;
-        }
-        Unit* target=*it;
-        strike(target,Power(),this->Id(),target->Id());
-    }
+    enemyattackinglogic(ctx,this);
     if(second%3==0&&ctx.AliveOf(false).size()<5)
     {
-        std::string id="summ"+std::to_string(second);
+        std::string id="skel"+std::to_string(i);
+        i++;
         ctx.SpawnEnemy(id,"召唤骷髅",35,11);
     }
     second++;
@@ -152,27 +104,12 @@ int BoneGuard::Power() const
 }
 void BoneGuard::OnTurn(BattleContext& ctx)
 {
-    std::vector<Unit*> enemy=ctx.AliveOf(true);
-    auto it=std::find_if(enemy.begin(),enemy.end(),[](auto p){return p->Id()=="shield";});
-    if(it!=enemy.end())
-    {
-        Unit* target=*it;
-        strike(target,Power(),this->Id(),target->Id());
-    }
-    else
-    {
-        it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
-        if(it==enemy.end())
-        {
-            return;
-        }
-        Unit* target=*it;
-        strike(target,Power(),this->Id(),target->Id());
-    }
+    enemyattackinglogic(ctx,this);
 }
+
 int BoneGuard::TakeDamage(int damage)
 {
-    damage=(int)(damage*(1-physical_resistance)+0.5);
+    damage=(int)(damage*(1-physical_resistance));
     return Unit::TakeDamage(damage);
 }
 bool SummonedSkeleton::IsHero() const
@@ -185,23 +122,7 @@ int SummonedSkeleton::Power() const
 }
 void SummonedSkeleton::OnTurn(BattleContext& ctx)
 {
-    std::vector<Unit*> enemy=ctx.AliveOf(true);
-    auto it=std::find_if(enemy.begin(),enemy.end(),[](auto p){return p->Id()=="shield";});
-    if(it!=enemy.end())
-    {
-        Unit* target=*it;
-        strike(target,Power(),this->Id(),target->Id());
-    }
-    else
-    {
-        it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
-        if(it==enemy.end())
-        {
-            return;
-        }
-        Unit* target=*it;
-        strike(target,Power(),this->Id(),target->Id());
-    }
+    enemyattackinglogic(ctx,this);
 }
 bool dragon::IsHero() const
 {
@@ -213,26 +134,72 @@ int dragon::Power() const
 }
 void dragon::OnTurn(BattleContext& ctx)
 {
-    std::vector<Unit*> enemy=ctx.AliveOf(true);
-    auto it=std::find_if(enemy.begin(),enemy.end(),[](auto p){return p->Id()=="shield";});
-    if(it!=enemy.end())
-    {
-        Unit* target=*it;
-        strike(target,Power(),this->Id(),target->Id());
-    }
-    else
-    {
-        it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
-        if(it==enemy.end())
-        {
-            return;
-        }
-        Unit* target=*it;
-        strike(target,Power(),this->Id(),target->Id());
-    }
+    enemyattackinglogic(ctx,this);
+    second++;
+    typechange(ctx);
 }
 int dragon::TakeDamage(int damage)
 {
+    damage=(int)(damage*(1-physical_resistance));
     return Unit::TakeDamage(damage);
 }
-}  // namespace abyss
+void dragon::lockon(BattleContext& ctx)
+{
+    std::vector<Unit*> hero=ctx.AliveOf(true);
+    auto it=std::max_element(hero.begin(),hero.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
+    if(it==hero.end())
+    {
+        return;
+    }
+    std::string id=(*it)->Id();
+    ctx.Petrify(id,2);
+}
+void dragon::typechange(BattleContext& ctx)
+{
+    second=second%12;
+    if(second==0)
+    {
+        lockon(ctx);
+        physical_resistance=0.5;
+        atk_=22;
+    }
+    if(second==4)
+    {
+        lockon(ctx);
+        physical_resistance=0;
+        atk_=48;
+    }
+    if(second==8)
+    {
+        lockon(ctx);
+        physical_resistance=0.1;
+        atk_=32;
+    }
+}
+bool soul::IsHero() const
+{
+    return false;
+}
+int soul::Power() const
+{
+    return atk_;
+}
+int soul::TakeDamage(int damage)
+{
+    damage=(int)(damage*(1-physical_resistance));
+    return Unit::TakeDamage(damage);
+}
+void soul::erosion(BattleContext& ctx)
+{
+    std::vector<Unit*> heroes=ctx.AliveOf(true);
+    for(const auto& p:heroes)
+    {
+        strike(p,20,this->Id(),p->Id());
+    }
+}
+void soul::OnTurn(BattleContext& ctx)
+{
+    enemyattackinglogic(ctx,this);
+}
+}
+  // namespace abyss

@@ -12,6 +12,17 @@ namespace abyss
             Die(target_id);
         }
     }
+    void heroattakinglogic(BattleContext& ctx,Unit* attacker)
+    {
+        std::vector<Unit*> enemy=ctx.AliveOf(false);
+        auto it=enemy.begin();
+        if(it==enemy.end())
+        {
+            return;
+        }
+        Unit* target=*it;
+        strike(target,attacker->Power(),attacker->Id(),target->Id());
+    }
     bool warrior::IsHero() const 
     {
         return true;
@@ -21,19 +32,8 @@ namespace abyss
         return atk_; 
     }
     void  warrior::OnTurn(BattleContext& ctx) 
-    { 
-        std::vector<Unit*> enemy=ctx.AliveOf(false);
-        auto it=std::find_if(enemy.begin(),enemy.end(),[](auto a){return a->Name()=="深渊法师";});
-        if(it==enemy.end())
-        {
-            it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
-            if(it==enemy.end())
-            {
-                return;
-            }
-        }
-        Unit* target=*it;
-        strike(target,Power(),this->Id(),target->Id());
+    {  
+        heroattakinglogic(ctx,this);
     }
     int  warrior::TakeDamage(int damage)  
     {
@@ -49,19 +49,8 @@ namespace abyss
         return atk_; 
     }
     void shield::OnTurn(BattleContext& ctx) 
-    { 
-        std::vector<Unit*> enemy=ctx.AliveOf(false);
-        auto it=std::find_if(enemy.begin(),enemy.end(),[](auto a){return a->Name()=="深渊法师";});
-        if(it==enemy.end())
-        {
-            it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
-            if(it==enemy.end())
-            {
-                return;
-            }
-        }
-        Unit* target=*it;
-        strike(target,Power(),this->Id(),target->Id());
+    {   
+        heroattakinglogic(ctx,this);
     }
     int shield::TakeDamage(int damage)  
     {
@@ -76,8 +65,8 @@ namespace abyss
     { 
         return atk_; 
     }
-    void cleric::OnTurn(BattleContext& ctx)
-    { 
+    void cleric::HealTeammates(BattleContext& ctx)
+    {
         std::vector<Unit*> teammates=ctx.AliveOf(true);
         teammates.erase(std::find(teammates.begin(),teammates.end(),this));
         if(teammates.empty())
@@ -95,18 +84,10 @@ namespace abyss
                 ((teammates[0]->MaxHp()-teammates[0]->Hp())>(teammates[1]->MaxHp()-teammates[1]->Hp())?teammates[0]:teammates[1])->Heal(15);
             }
         }
-        std::vector<Unit*> enemy=ctx.AliveOf(false);
-        auto it=std::find_if(enemy.begin(),enemy.end(),[](auto a){return a->Name()=="深渊法师";});
-        if(it==enemy.end())
-        {
-            it=std::min_element(enemy.begin(),enemy.end(),[](auto a,auto b){return a->Hp()<b->Hp();});
-            if(it==enemy.end())
-            {
-                return;
-            }
-        }
-        Unit* target=*it;
-        strike(target,Power(),this->Id(),target->Id());
+    }
+    void cleric::OnTurn(BattleContext& ctx)
+    {   
+        HealTeammates(ctx);
     }
     int cleric::TakeDamage(int damage)  
     {
